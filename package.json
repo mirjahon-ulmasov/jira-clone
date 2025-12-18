@@ -8,10 +8,13 @@
         
         "predev": "npx prisma generate",
         "dev": "ts-node-dev --respawn --transpile-only --poll src/server.ts",
+
+        "docker:mysql": "docker exec -it jira_mysql_container mysql -u root -p",
+        "docker:redis": "docker exec -it jira_redis_container redis-cli",
         
-        "docker:migrate": "docker exec -it jira_api_dev npx prisma migrate dev",
-        "docker:studio": "docker exec -it jira_api_dev npx prisma studio",
-        "docker:reset": "docker exec -it jira_api_dev npx prisma migrate reset --skip-seed",
+        "docker:prisma:migrate": "docker exec -it jira_api_dev_container npx prisma migrate dev",
+        "docker:prisma:studio": "docker exec -it jira_api_dev_container npx prisma studio",
+        "docker:prisma:reset": "docker exec -it jira_api_dev_container npx prisma migrate reset --skip-seed",
 
         "docker:dev:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d",
         "docker:dev:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",

@@ -27,11 +27,20 @@ This project uses **Node.js**, **TypeScript**, **Docker**, and **Prisma**. Below
 
 ### Prisma & Database Scripts
 
-| Script           | Description                                                                   |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `docker:migrate` | Run `prisma migrate dev` inside the dev Docker container (`jira_api_dev`).    |
-| `docker:studio`  | Open Prisma Studio inside the dev Docker container.                           |
-| `docker:reset`   | Reset database inside the dev Docker container (`migrate reset --skip-seed`). |
+| Script                  | Description                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `docker:prisma:migrate` | Run `prisma migrate dev` inside the dev Docker container                      |
+| `docker:prisma:studio`  | Open Prisma Studio inside the dev Docker container.                           |
+| `docker:prisma:reset`   | Reset database inside the dev Docker container (`migrate reset --skip-seed`). |
+
+---
+
+### Database CLI Scripts
+
+| Script         | Description                                              |
+| -------------- | -------------------------------------------------------- |
+| `docker:mysql` | Open MySQL CLI inside the MySQL Docker container as root |
+| `docker:redis` | Open Redis CLI inside the Redis Docker container.        |
 
 ---
 
@@ -61,7 +70,18 @@ This project uses **Node.js**, **TypeScript**, **Docker**, and **Prisma**. Below
 
 1. **Development**
     ```bash
-    npm run docker:dev:up       # Start dev environment
-    npm run dev                  # Run server with hot reload outside Docker
-    npm run docker:migrate       # Apply database migrations inside dev container
+    npm run docker:dev:up               # Start dev environment
+    npm run dev                         # Run server with hot reload outside Docker
+    npm run docker:prisma:migrate       # Apply database migrations inside dev container
     ```
+### Database Permissions Development
+Prisma requires additional database permissions when running migrations in development.
+
+Connect to the MySQL container as root:
+`npm run docker:mysql`
+
+Then execute the following SQL commands:
+```bash
+GRANT ALL PRIVILEGES ON *.* TO 'user'@'%';
+FLUSH PRIVILEGES;
+```
