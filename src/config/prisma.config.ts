@@ -1,6 +1,6 @@
-import { PrismaClient } from '../generated/prisma/client';
+import { PrismaClient as Prisma } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { env } from './env';
+import { env } from './env.config';
 
 const adapter = new PrismaMariaDb({
     host: env.MYSQL_HOST,
@@ -11,6 +11,5 @@ const adapter = new PrismaMariaDb({
     connectionLimit: 5,
 });
 
-const prisma = new PrismaClient({ adapter, log: ['error', 'warn'] });
-
-export default prisma;
+export const prisma = new Prisma({ adapter, log: ['error', 'warn'] });
+export type PrismaClient = typeof prisma;

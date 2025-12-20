@@ -1,10 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
+import { AppError } from '../errors/AppError';
 
 export function errorMiddleware(err: any, _req: Request, res: Response, _next: NextFunction) {
-    console.error(err);
+    if (err instanceof AppError) {
+        return res.status(err.statusCode).json({
+            ok: false,
+            message: err.message,
+            errors: (err as any).errors,
+        });
+    }
 
-    res.status(err.statusCode || 500).json({
+    console.error('🔥 Unexpected error:', err);
+
+    return res.status(500).json({
         ok: false,
-        message: err.message || 'Internal server error',
+        message: 'Internal server error',
     });
 }
