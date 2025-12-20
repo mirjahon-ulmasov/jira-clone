@@ -6,12 +6,12 @@
         "build": "tsc",
         "postbuild": "npx prisma generate",
         "predev": "npx prisma generate",
-        "dev": "ts-node-dev --respawn --transpile-only --poll src/server.ts",
+        "dev": "ts-node-dev -r tsconfig-paths/register --respawn --transpile-only --poll src/server.ts",
         "docker:mysql": "docker exec -it jira_mysql_container mysql -u root -p",
         "docker:redis": "docker exec -it jira_redis_container redis-cli",
         "docker:prisma:migrate": "docker exec -it jira_api_dev_container npx prisma migrate dev",
         "docker:prisma:studio": "docker exec -it jira_api_dev_container npx prisma studio",
-        "docker:prisma:reset": "docker exec -it jira_api_dev_container npx prisma migrate reset --skip-seed",
+        "docker:prisma:reset": "docker exec -it jira_api_dev_container npx prisma migrate reset",
         "docker:dev:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d",
         "docker:dev:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
         "docker:dev:reset": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down --remove-orphans && docker network prune -f && docker volume prune -f && docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d",
@@ -29,6 +29,7 @@
         "@prisma/adapter-mariadb": "^7.1.0",
         "@prisma/client": "^7.1.0",
         "bcrypt": "^6.0.0",
+        "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
         "dotenv": "^17.2.3",
         "express": "^5.2.1",
@@ -44,6 +45,7 @@
     },
     "devDependencies": {
         "@types/bcrypt": "^6.0.0",
+        "@types/cookie-parser": "^1.4.10",
         "@types/express": "^5.0.6",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/morgan": "^1.9.10",
@@ -52,6 +54,7 @@
         "@types/swagger-ui-express": "^4.1.8",
         "rimraf": "^6.1.2",
         "ts-node-dev": "^2.0.0",
+        "tsconfig-paths": "^4.2.0",
         "typescript": "^5.9.3"
     }
 }

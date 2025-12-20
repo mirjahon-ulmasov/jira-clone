@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { Redis } from 'ioredis';
-import { redis } from '../../config/redis.config';
+import { redis } from '@/config/redis.config';
 
 export class AuthRepo {
     constructor(private redis: Redis) {}

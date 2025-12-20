@@ -1,7 +1,7 @@
 import { app } from './app';
-import { env } from './config/env.config';
-import { prisma } from './config/prisma.config';
-import { redis } from './config/redis.config';
+import { env } from '@/config/env.config';
+import { prisma } from '@/config/prisma.config';
+import { redis } from '@/config/redis.config';
 
 async function startServer() {
     try {

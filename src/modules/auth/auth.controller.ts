@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
-import { jwtConfig } from '../../config/jwt.config';
+import { jwtConfig } from '@/config/jwt.config';
+import { UnauthorizedError } from '@/errors/UnauthorizedError';
 import { authService, AuthService } from './auth.service';
-import { UnauthorizedError } from '../../errors/UnauthorizedError';
 
 const REFRESH_COOKIE = 'refresh_token';
 

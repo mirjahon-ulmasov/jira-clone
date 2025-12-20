@@ -1,12 +1,11 @@
-import { jwtConfig } from '../../config/jwt.config';
-import { authRepo, AuthRepo } from './auth.repository';
+import { jwtConfig } from '@/config/jwt.config';
+import { createSessionId, signAccessToken, signRefreshToken, verifyRefreshToken } from '@/utils/token';
+import { comparePassword, hashPassword } from '@/utils/password';
+import { ConflictError } from '@/errors/ConflictError';
+import { NotFoundError } from '@/errors/NotFoundError';
+import { UnauthorizedError } from '@/errors/UnauthorizedError';
 import { userRepo, UserRepo } from '../users/user.repository';
-import { createSessionId, signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/token';
-import { comparePassword, hashPassword } from '../../utils/password';
-
-import { ConflictError } from '../../errors/ConflictError';
-import { NotFoundError } from '../../errors/NotFoundError';
-import { UnauthorizedError } from '../../errors/UnauthorizedError';
+import { authRepo, AuthRepo } from './auth.repository';
 
 export class AuthService {
     constructor(private userRepo: UserRepo, private authRepo: AuthRepo) {}

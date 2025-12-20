@@ -1,4 +1,5 @@
-import { prisma, PrismaClient } from '../../config/prisma.config';
+import { prisma } from '@/config/prisma.config';
+import { PrismaClient } from '@/generated/prisma/client';
 
 export class UserRepo {
     constructor(private prisma: PrismaClient) {}

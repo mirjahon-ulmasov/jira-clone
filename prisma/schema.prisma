@@ -1,17 +1,71 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "mysql"
+    provider = "mysql"
 }
 
 model User {
-  id         String   @id @default(cuid())
-  email      String   @unique
-  password   String
-  full_name  String?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+    id          String          @id @default(cuid())
+    email       String          @unique
+    password    String
+    full_name   String?
+    createdAt   DateTime        @default(now())
+    updatedAt   DateTime        @updatedAt
+    memberships ProjectMember[]
+}
+
+enum Role {
+    OWNER
+    PRODUCT_OWNER
+    PROJECT_MANAGER
+    QA
+    DEVELOPER
+}
+
+model Project {
+    id        String   @id @default(cuid())
+    key       String   @unique
+    name      String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    members ProjectMember[]
+    board   Board?
+}
+
+model ProjectMember {
+    id        String @id @default(cuid())
+    projectId String
+    userId    String
+    role      Role
+
+    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([projectId, userId])
+    @@index([userId])
+}
+
+model Board {
+    id        String   @id @default(cuid())
+    projectId String   @unique
+    createdAt DateTime @default(now())
+
+    project Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    columns Column[]
+}
+
+model Column {
+    id       String @id @default(cuid())
+    boardId  String
+    name     String
+    position Int
+
+    board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+    @@unique([boardId, name])
+    @@index([boardId, position])
 }

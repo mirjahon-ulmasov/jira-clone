@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { jwtConfig } from '../config/jwt.config';
+import { jwtConfig } from '@/config/jwt.config';
 
 export interface AccessPayload {
     sub: string; // userId
@@ -28,6 +28,10 @@ export function signRefreshToken(payload: RefreshPayload): string {
     });
 }
 
-export function verifyRefreshToken(token: string): RefreshPayload {
+export function verifyRefreshToken(token: string) {
     return jwt.verify(token, jwtConfig.refreshSecret) as RefreshPayload;
+}
+
+export function verifyAccessToken(token: string) {
+    return jwt.verify(token, jwtConfig.accessSecret) as AccessPayload;
 }
