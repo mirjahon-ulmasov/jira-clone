@@ -3,6 +3,8 @@ services:
         image: mysql:8.0
         container_name: jira_mysql_container
         restart: unless-stopped
+        ports:
+            - "${MYSQL_PORT}:3306"
         env_file:
             - .env
         environment:
@@ -25,6 +27,8 @@ services:
         image: redis:6.2-alpine
         container_name: jira_redis_container
         restart: unless-stopped
+        ports:
+            - "${REDIS_PORT}:6379"
         volumes:
             - jira_redis_volume:/data
 

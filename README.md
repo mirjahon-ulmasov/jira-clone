@@ -85,3 +85,17 @@ Then execute the following SQL commands:
 GRANT ALL PRIVILEGES ON *.* TO 'user'@'%';
 FLUSH PRIVILEGES;
 ```
+
+### If other DB running with same PORT 
+`netstat -ano | findstr :3307`
+
+TCP    0.0.0.0:3307           0.0.0.0:0              LISTENING       27192
+TCP    [::]:3307              [::]:0                 LISTENING       27192
+TCP    [::1]:3307             [::]:0                 LISTENING       26828
+
+`tasklist /fi "pid eq 27192"`
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+mysqld.exe                   27192 Services                   0      8,512 K
+
+`taskkill /F /PID 27192`
