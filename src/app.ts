@@ -8,6 +8,7 @@ import swaggerJSDoc from 'swagger-jsdoc';
 
 import { swaggerOptions } from '@/config/swagger.config';
 import { authRoutes } from '@/modules/auth/auth.routes';
+import { issueRoutes } from '@/modules/issues/issue.routes';
 import { projectRoutes } from '@/modules/projects/project.routes';
 import { errorMiddleware } from '@/middlewares/error.middleware';
 
@@ -41,6 +42,7 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // 7. Route Handlers: Mounting your modular routes.
 app.use('/auth', authRoutes);
 app.use('/projects', projectRoutes);
+app.use(issueRoutes);
 
 // 8. errorMiddleware: The LAST piece of the puzzle.
 // Because it has 4 arguments (err, req, res, next), Express knows this is the global error handler.

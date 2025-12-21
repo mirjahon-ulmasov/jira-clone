@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '@/errors/UnauthorizedError';
 import { verifyAccessToken } from '@/utils/token';
 import { Role } from '@/generated/prisma/enums';

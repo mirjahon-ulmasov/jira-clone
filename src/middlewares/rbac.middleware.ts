@@ -1,4 +1,4 @@
-import { NextFunction, Request } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '@/config/prisma.config';
 import { UnauthorizedError } from '@/errors/UnauthorizedError';
 import { ForbiddenError } from '@/errors/ForbiddenError';

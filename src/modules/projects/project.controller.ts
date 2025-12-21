@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { NotFoundError } from '@/errors/NotFoundError';
 import { projectRepo, ProjectRepo } from './project.repository';
 import { projectService, ProjectService } from './project.service';
