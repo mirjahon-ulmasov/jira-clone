@@ -35,6 +35,20 @@ export class ProjectRepo {
             },
         });
     }
+
+    async addMember(data: any) {
+        return this.prisma.projectMember.create({ data });
+    }
+
+    async findProjectMembers(projectId: string) {
+        return this.prisma.projectMember.findMany({
+            where: { projectId },
+            include: {
+                user: { select: { id: true, full_name: true, email: true } },
+                project: { select: { key: true, name: true } },
+            },
+        });
+    }
 }
 
 export const projectRepo = new ProjectRepo(prisma);

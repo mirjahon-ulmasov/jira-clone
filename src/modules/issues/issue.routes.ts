@@ -5,6 +5,10 @@ import { validate } from '@/middlewares/validate.middleware';
 import { issueController } from './issue.controller';
 import { createIssueSchema, moveIssueSchema } from './issue.schema';
 import { Role } from '@/generated/prisma/enums';
+import { assignUserSchema } from './issue-assignee/issue-assignee.schema';
+import { createCommentSchema } from './issue-comment/issue-comment.schema';
+import { issueAssigneeController } from './issue-assignee/issue-assignee.controller';
+import { issueCommentController } from './issue-comment/issue-comment.controller';
 
 export const issueRoutes = Router();
 
@@ -134,3 +138,74 @@ issueRoutes.post(
     validate(moveIssueSchema),
     issueController.move
 );
+
+/**
+ * @swagger
+ * /issues/{issueId}/assignees:
+ *   post:
+ *     summary: Assign a user to an issue
+ *     tags: [Issues]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: issueId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Issue ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *             properties:
+ *               userId:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: User successfully assigned to the issue
+ */
+issueRoutes.post(
+    '/issues/:issueId/assignees',
+    requireProjectRole([Role.OWNER, Role.PRODUCT_OWNER, Role.PROJECT_MANAGER]),
+    validate(assignUserSchema),
+    issueAssigneeController.assign
+);
+
+issueRoutes.get('/issues/:issueId/assignees', issueAssigneeController.list);
+
+/**
+ * @swagger
+ * /issues/{issueId}/comments:
+ *   post:
+ *     summary: Add a comment to an issue
+ *     tags: [Issues]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: issueId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Issue ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - content
+ *             properties:
+ *               content:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: User successfully assigned to the issue
+ */
+issueRoutes.post('/issues/:issueId/comments', validate(createCommentSchema), issueCommentController.comment);

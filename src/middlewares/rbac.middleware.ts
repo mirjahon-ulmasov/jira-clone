@@ -9,7 +9,7 @@ export function requireProjectRole(allowed: Role[]) {
     return async (req: Request, _res: Response, next: NextFunction) => {
         if (!req.user) throw new UnauthorizedError();
 
-        const projectId = req.params.projectId;
+        const projectId = (req.params.projectId || req.query.projectId) as string;
         if (!projectId) throw new ForbiddenError('Project is required');
 
         const member = await prisma.projectMember.findUnique({

@@ -1,11 +1,15 @@
 import { prisma } from '@/config/prisma.config';
 import { BadRequestError } from '@/errors/BadRequestError';
+import { ConflictError } from '@/errors/ConflictError';
+import { NotFoundError } from '@/errors/NotFoundError';
 import { PrismaClient, Role } from '@/generated/prisma/client';
+import { projectRepo, ProjectRepo } from './project.repository';
+import { ForbiddenError } from '@/errors/ForbiddenError';
 
 const DEFAULT_COLUMNS = ['Backlog', 'In Progress', 'Ready for Testing', 'Done', 'On Hold', 'Cancelled'];
 
 export class ProjectService {
-    constructor(private prisma: PrismaClient) {}
+    constructor(private prisma: PrismaClient, private repo: ProjectRepo) {}
 
     async createProject(params: { userId: string; key: string; name: string }) {
         try {
@@ -40,6 +44,20 @@ export class ProjectService {
             throw err;
         }
     }
+
+    async addMember(data: { projectId: string; userId: string; role: Role }) {
+        if (data.role == 'OWNER') throw new ForbiddenError('Cannot assign OWNER role');
+
+        const user = await this.prisma.user.findUnique({ where: { id: data.userId } });
+        if (!user) throw new NotFoundError('User is not found');
+
+        const member = await this.prisma.projectMember.findUnique({
+            where: { projectId_userId: { projectId: data.projectId, userId: data.userId } },
+        });
+        if (member) throw new ConflictError('User already member of this project');
+
+        return this.repo.addMember(data);
+    }
 }
 
-export const projectService = new ProjectService(prisma);
+export const projectService = new ProjectService(prisma, projectRepo);

@@ -7,7 +7,6 @@ export const createIssueSchema = z.object({
         description: z.string().optional(),
         type: z.enum(IssueType),
         priority: z.enum(IssuePriority),
-        columnId: z.string(),
     }),
 });
 

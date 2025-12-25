@@ -3,6 +3,7 @@ import { authMiddleware } from '@/middlewares/auth.middleware';
 import { validate } from '@/middlewares/validate.middleware';
 import { projectController } from './project.controller';
 import { createProjectSchema } from './project.schema';
+import { requireProjectRole } from '@/middlewares/rbac.middleware';
 
 export const projectRoutes = Router();
 
@@ -76,3 +77,15 @@ projectRoutes.post('/', validate(createProjectSchema), projectController.create)
  *         description: Project not found
  */
 projectRoutes.get('/:projectId', projectController.getById);
+
+projectRoutes.post(
+    '/:projectId/member',
+    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER']),
+    projectController.addMember
+);
+
+projectRoutes.get(
+    '/:projectId/member',
+    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'QA', 'DEVELOPER']),
+    projectController.getMembers
+);

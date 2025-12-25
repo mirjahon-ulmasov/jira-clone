@@ -29,6 +29,21 @@ export class ProjectController {
 
         return res.json({ ok: true, data: project });
     };
+
+    addMember = async (req: Request, res: Response) => {
+        const result = await this.projectService.addMember({
+            projectId: req.params.projectId,
+            userId: req.body.userId,
+            role: req.body.role,
+        });
+
+        return res.json({ ok: true, data: result });
+    };
+
+    getMembers = async (req: Request, res: Response) => {
+        const result = await this.projectRepo.findProjectMembers(req.params.projectId);
+        return res.json({ ok: true, data: result });
+    };
 }
 
-export const projectController = new ProjectController(projectService, projectRepo)
+export const projectController = new ProjectController(projectService, projectRepo);
