@@ -25,6 +25,7 @@ export class IssueController {
             issueId: req.params.issueId,
             columnId: req.body.columnId,
             position: req.body.position,
+            actorId: req.user!.id,
         });
 
         return res.json({ ok: true, data: issue });

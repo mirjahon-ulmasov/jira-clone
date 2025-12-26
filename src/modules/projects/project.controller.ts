@@ -33,6 +33,7 @@ export class ProjectController {
     addMember = async (req: Request, res: Response) => {
         const result = await this.projectService.addMember({
             projectId: req.params.projectId,
+            actorId: req.user!.id,
             userId: req.body.userId,
             role: req.body.role,
         });

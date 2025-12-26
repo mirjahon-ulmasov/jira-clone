@@ -1,11 +1,16 @@
+import { io } from '@/server';
 import { prisma } from '@/config/prisma.config';
 import { NotFoundError } from '@/errors/NotFoundError';
-import { IssuePriority, IssueType, PrismaClient } from '@/generated/prisma/client';
+import { ActivityType, IssuePriority, IssueType, PrismaClient } from '@/generated/prisma/client';
+import { activityService, ActivityService } from '../activity/activity.service';
 import { issueRepo, IssueRepo } from './issue.repository';
-import { io } from '@/server';
 
 export class IssueService {
-    constructor(private prisma: PrismaClient, private issueRepo: IssueRepo) {}
+    constructor(
+        private prisma: PrismaClient,
+        private issueRepo: IssueRepo,
+        private activityService: ActivityService
+    ) {}
 
     async create(params: {
         title: string;
@@ -31,18 +36,30 @@ export class IssueService {
             position,
         });
 
-        io.to(`project:${params.projectId}`).emit("issue:created", issue);
+        await this.activityService.log({
+            projectId: params.projectId,
+            actorId: params.reporterId,
+            type: ActivityType.ISSUE_CREATED,
+            entityType: 'ISSUE',
+            entityId: issue.id,
+            meta: { title: issue.title },
+        });
 
-        return issue
+        io.to(`project:${params.projectId}`).emit('issue:created', issue);
+
+        return issue;
     }
 
-    async moveIssue(params: { issueId: string; columnId: string; position: number }) {
+    async moveIssue(params: { actorId: string, issueId: string; columnId: string; position: number }) {
+        let oldColumnId;
         const issue = await this.prisma.$transaction(async (tx) => {
             // ❌ Dont use global prisma inside $transaction
             // const issue = await this.issueRepo.findById(params.issueId);
             const issue = await tx.issue.findUnique({ where: { id: params.issueId } });
 
             if (!issue) throw new NotFoundError('Issue not found');
+
+            oldColumnId = issue.columnId
 
             // 1) Close gap in source column
             await tx.issue.updateMany({
@@ -72,10 +89,22 @@ export class IssueService {
             });
         });
 
-        io.to(`project:${issue.projectId}`).emit("issue:moved", issue);
+        await this.activityService.log({
+            projectId: issue.projectId,
+            actorId: params.actorId,
+            type: ActivityType.ISSUE_MOVED,
+            entityType: "ISSUE",
+            entityId: issue.id,
+            meta: {
+                fromColumnId: oldColumnId,
+                toColumnId: issue.columnId,
+            },
+        });
 
-        return issue
+        io.to(`project:${issue.projectId}`).emit('issue:moved', issue);
+
+        return issue;
     }
 }
 
-export const issueService = new IssueService(prisma, issueRepo);
+export const issueService = new IssueService(prisma, issueRepo, activityService);

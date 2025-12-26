@@ -10,26 +10,26 @@ import { authRepo, AuthRepo } from './auth.repository';
 export class AuthService {
     constructor(private userRepo: UserRepo, private authRepo: AuthRepo) {}
 
-    async register(dto: { email: string; password: string; full_name: string }) {
-        const email = dto.email.toLowerCase();
+    async register(params: { email: string; password: string; full_name: string }) {
+        const email = params.email.toLowerCase();
         const exists = await this.userRepo.findByEmail(email);
 
         if (exists) throw new ConflictError('Email already in use');
 
-        const hashed = await hashPassword(dto.password);
+        const hashed = await hashPassword(params.password);
         const user = await this.userRepo.create({
             email,
             password: hashed,
-            full_name: dto.full_name,
+            full_name: params.full_name,
         });
 
         return { id: user.id, email: user.email, full_name: user.full_name };
     }
 
-    async login(dto: { email: string; password: string }) {
-        const user = await this.userRepo.findByEmail(dto.email.toLowerCase());
+    async login(params: { email: string; password: string }) {
+        const user = await this.userRepo.findByEmail(params.email.toLowerCase());
 
-        if (!user || !(await comparePassword(dto.password, user.password))) {
+        if (!user || !(await comparePassword(params.password, user.password))) {
             throw new UnauthorizedError('Invalid credentials');
         }
 

@@ -6,11 +6,12 @@ import cookieParser from 'cookie-parser';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 
-import { swaggerOptions } from '@/config/swagger.config';
-import { authRoutes } from '@/modules/auth/auth.routes';
-import { issueRoutes } from '@/modules/issues/issue.routes';
-import { projectRoutes } from '@/modules/projects/project.routes';
-import { errorMiddleware } from '@/middlewares/error.middleware';
+import { swaggerOptions } from './config/swagger.config';
+import { authRoutes } from './modules/auth/auth.routes';
+import { issueRoutes } from './modules/issues/issue.routes';
+import { errorMiddleware } from './middlewares/error.middleware';
+import { projectRoutes } from './modules/projects/project.routes';
+import { activityRoutes } from './modules/activity/activity.route';
 
 export const app = express();
 
@@ -43,6 +44,7 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/auth', authRoutes);
 app.use('/projects', projectRoutes);
 app.use(issueRoutes);
+app.use(activityRoutes);
 
 // 8. errorMiddleware: The LAST piece of the puzzle.
 // Because it has 4 arguments (err, req, res, next), Express knows this is the global error handler.

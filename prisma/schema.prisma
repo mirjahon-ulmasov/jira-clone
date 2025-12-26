@@ -18,6 +18,7 @@ model User {
     issues         Issue[]
     issueAssignees IssueAssignee[]
     issueComments  IssueComment[]
+    activityLogs   ActivityLog[]
 }
 
 enum Role {
@@ -35,9 +36,10 @@ model Project {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    members ProjectMember[]
-    board   Board?
-    issues  Issue[]
+    members      ProjectMember[]
+    board        Board?
+    issues       Issue[]
+    activityLogs ActivityLog[]
 }
 
 model ProjectMember {
@@ -137,4 +139,30 @@ model IssueComment {
     author User  @relation(fields: [authorId], references: [id], onDelete: Restrict)
 
     @@index([issueId, createdAt])
+}
+
+enum ActivityType {
+    ISSUE_CREATED
+    ISSUE_MOVED
+    ISSUE_ASSIGNED
+    ISSUE_UNASSIGNED
+    ISSUE_COMMENTED
+    PROJECT_MEMBER_ADDED
+    PROJECT_MEMBER_REMOVED
+}
+
+model ActivityLog {
+    id         String       @id @default(cuid())
+    type       ActivityType
+    projectId  String
+    actorId    String
+    entityType String // "ISSUE", "PROJECT"
+    entityId   String
+    meta       Json?
+    createdAt  DateTime     @default(now())
+
+    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    actor   User    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+    @@index([projectId, createdAt])
 }

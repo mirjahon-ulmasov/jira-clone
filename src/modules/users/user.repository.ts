@@ -17,14 +17,8 @@ export class UserRepo {
     }
 
     async create(data: { email: string; password: string; full_name: string }) {
-        return this.prisma.user.create({
-            data: {
-                email: data.email,
-                password: data.password,
-                full_name: data.full_name,
-            },
-        });
+        return this.prisma.user.create({ data });
     }
 }
 
-export const userRepo = new UserRepo(prisma)
+export const userRepo = new UserRepo(prisma);

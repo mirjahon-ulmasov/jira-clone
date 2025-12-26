@@ -6,7 +6,11 @@ export class IssueAssigneeController {
     constructor(private service: IssueAssigneeService) {}
 
     assign = async (req: Request, res: Response) => {
-        const result = await this.service.assignUser(req.params.issueId, req.body.userId);
+        const result = await this.service.assignUser({
+            actorId: req.user!.id,
+            userId: req.body.userId,
+            issueId: req.params.issueId, 
+        });
         res.status(201).json({ ok: true, data: result });
     };
 
