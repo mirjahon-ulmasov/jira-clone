@@ -18,7 +18,7 @@ activityRoutes.use(authMiddleware);
  * @swagger
  * /projects/{projectId}/activity:
  *   get:
- *     summary:Get project activity log
+ *     summary: Get project activity log
  *     tags: [Activity]
  *     security:
  *       - bearerAuth: []

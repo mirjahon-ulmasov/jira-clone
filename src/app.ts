@@ -11,7 +11,7 @@ import { authRoutes } from './modules/auth/auth.routes';
 import { issueRoutes } from './modules/issues/issue.routes';
 import { errorMiddleware } from './middlewares/error.middleware';
 import { projectRoutes } from './modules/projects/project.routes';
-import { activityRoutes } from './modules/activity/activity.route';
+import { activityRoutes } from './modules/activity/activity.routes';
 
 export const app = express();
 
