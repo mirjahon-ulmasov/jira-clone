@@ -1,7 +1,12 @@
-import { app } from './app';
+import http from "http"
+import { Server as SocketIOServer } from "socket.io";
 import { env } from '@/config/env.config';
-import { prisma } from '@/config/prisma.config';
 import { redis } from '@/config/redis.config';
+import { prisma } from '@/config/prisma.config';
+import { initSocket } from "./config/socket.config";
+import { app } from './app';
+
+export let io: SocketIOServer;
 
 async function startServer() {
     try {
@@ -13,8 +18,11 @@ async function startServer() {
         await redis.connect();
         console.log('🔴 [Redis] connected');
 
-        app.listen(env.PORT, () => {
-            console.log(`🚀 [Server] running on port ${env.PORT}`);
+        const server = http.createServer(app)
+        io = initSocket(server);
+
+        server.listen(env.PORT, () => {
+            console.log(`🚀 [HTTP + Socket] running on port ${env.PORT}`);
         });
     } catch (err) {
         console.error('❌ Startup failed', err);

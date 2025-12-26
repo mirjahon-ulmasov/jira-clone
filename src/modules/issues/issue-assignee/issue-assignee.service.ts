@@ -3,6 +3,7 @@ import { IssueAssigneeRepo, issueAssigneeRepo } from './issue-assignee.repositor
 import { NotFoundError } from '@/errors/NotFoundError';
 import { ForbiddenError } from '@/errors/ForbiddenError';
 import { prisma } from '@/config/prisma.config';
+import { io } from '@/server';
 
 export class IssueAssigneeService {
     constructor(private prisma: PrismaClient, private repo: IssueAssigneeRepo) {}
@@ -18,6 +19,9 @@ export class IssueAssigneeService {
         if (!member) throw new ForbiddenError('User is not a project member');
 
         const assign = await this.repo.assign(issueId, userId);
+
+        io.to(`project:${issue.projectId}`).emit('issue:assigned', assign);
+
         return assign;
     }
 
@@ -25,7 +29,7 @@ export class IssueAssigneeService {
         const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
         if (!issue) throw new NotFoundError('Issue not found');
 
-        const list = await this.repo.list(issue.id)
+        const list = await this.repo.list(issue.id);
         return list;
     }
 }
