@@ -53,3 +53,41 @@ activityRoutes.get(
     requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'DEVELOPER', 'QA']),
     activityController.list
 );
+
+
+/**
+ * @swagger
+ * /projects/{projectId}/activity-with-pagination:
+ *   get:
+ *     summary: Get project activity log (paginated)
+ *     tags: [Activity]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: projectId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           example: 20
+ *         description: Number of records to return
+ *       - in: query
+ *         name: cursor
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Cursor for pagination
+ *     responses:
+ *       200:
+ *         description: Paginated activity list
+ */
+activityRoutes.get(
+    '/projects/:projectId/activity-with-pagination',
+    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'DEVELOPER', 'QA']),
+    activityController.listPaginated
+);

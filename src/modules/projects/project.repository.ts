@@ -30,7 +30,14 @@ export class ProjectRepo {
         return this.prisma.project.findUnique({
             where: { id: projectId },
             include: {
-                board: { include: { columns: { orderBy: { position: 'asc' } } } },
+                board: {
+                    include: {
+                        columns: {
+                            include: { issues: { include: { issueAssignees: true, issueComments: true } } },
+                            orderBy: { position: 'asc' },
+                        },
+                    },
+                },
                 members: { include: { user: { select: { id: true, email: true, full_name: true } } } },
             },
         });

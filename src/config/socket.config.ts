@@ -20,6 +20,7 @@ export function initSocket(server: http.Server) {
             if (!token) return next(new Error('Unauthorized'));
 
             const payload = verifyAccessToken(token);
+            console.log('👤 Connected: ' + payload.email);
 
             socket.data.userId = payload.sub;
             next();

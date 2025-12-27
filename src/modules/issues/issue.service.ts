@@ -6,11 +6,7 @@ import { activityService, ActivityService } from '../activity/activity.service';
 import { issueRepo, IssueRepo } from './issue.repository';
 
 export class IssueService {
-    constructor(
-        private prisma: PrismaClient,
-        private issueRepo: IssueRepo,
-        private activityService: ActivityService
-    ) {}
+    constructor(private prisma: PrismaClient, private issueRepo: IssueRepo, private activityService: ActivityService) {}
 
     async create(params: {
         title: string;
@@ -50,36 +46,49 @@ export class IssueService {
         return issue;
     }
 
-    async moveIssue(params: { actorId: string, issueId: string; columnId: string; position: number }) {
+    async moveIssue(params: { actorId: string; issueId: string; columnId: string; position: number }) {
         let oldColumnId;
+
         const issue = await this.prisma.$transaction(async (tx) => {
-            // ❌ Dont use global prisma inside $transaction
-            // const issue = await this.issueRepo.findById(params.issueId);
-            const issue = await tx.issue.findUnique({ where: { id: params.issueId } });
+            // 1️⃣ Load issue INSIDE transaction
+            const issue = await tx.issue.findUnique({
+                where: { id: params.issueId },
+            });
 
             if (!issue) throw new NotFoundError('Issue not found');
 
-            oldColumnId = issue.columnId
+            oldColumnId = issue.columnId;
+            const oldPosition = issue.position;
 
-            // 1) Close gap in source column
-            await tx.issue.updateMany({
-                where: {
-                    columnId: issue.columnId,
-                    position: { gt: issue.position },
-                },
-                data: { position: { decrement: 1 } },
+            // 2️⃣ Move issue OUT of ordering temporarily (CRITICAL FIX)
+            await tx.issue.update({
+                where: { id: params.issueId },
+                data: { position: -1 },
             });
 
-            // 2) Make space in target column
+            // 3️⃣ Close gap in source column
+            await tx.issue.updateMany({
+                where: {
+                    columnId: oldColumnId,
+                    position: { gt: oldPosition },
+                },
+                data: {
+                    position: { decrement: 1 },
+                },
+            });
+
+            // 4️⃣ Make space in target column
             await tx.issue.updateMany({
                 where: {
                     columnId: params.columnId,
                     position: { gte: params.position },
                 },
-                data: { position: { increment: 1 } },
+                data: {
+                    position: { increment: 1 },
+                },
             });
 
-            // 3) Move issue
+            // 5️⃣ Move issue to final position
             return tx.issue.update({
                 where: { id: params.issueId },
                 data: {
@@ -89,11 +98,12 @@ export class IssueService {
             });
         });
 
+        // 6️⃣ Activity log (AFTER successful transaction)
         await this.activityService.log({
             projectId: issue.projectId,
             actorId: params.actorId,
             type: ActivityType.ISSUE_MOVED,
-            entityType: "ISSUE",
+            entityType: 'ISSUE',
             entityId: issue.id,
             meta: {
                 fromColumnId: oldColumnId,
@@ -101,7 +111,12 @@ export class IssueService {
             },
         });
 
-        io.to(`project:${issue.projectId}`).emit('issue:moved', issue);
+        // 7️⃣ Realtime event (AFTER commit)
+        io.to(`project:${issue.projectId}`).emit('issue:moved', {
+            issueId: issue.id,
+            columnId: issue.columnId,
+            position: issue.position,
+        });
 
         return issue;
     }
