@@ -21,7 +21,7 @@ export class IssueCommentService {
         await this.activityService.log({
             projectId: issue.projectId,
             actorId: params.authorId,
-            type: ActivityType.ISSUE_COMMENTED,
+            type: ActivityType.ISSUE_COMMENT_ADDED,
             entityType: 'ISSUE',
             entityId: issue.id,
         });
@@ -29,6 +29,25 @@ export class IssueCommentService {
         io.to(`project:${issue.projectId}`).emit('issue:commented', comment);
 
         return comment;
+    }
+
+    async deleteComment(commentId: string) {
+        const comment = await prisma.issueComment.delete({
+            where: { id: commentId },
+            include: { issue: { select: { projectId: true } } },
+        });
+
+        await this.activityService.log({
+            projectId: comment.issue.projectId,
+            actorId: comment.authorId,
+            type: ActivityType.ISSUE_COMMENT_REMOVED,
+            entityType: 'ISSUE',
+            entityId: comment.issueId,
+        });
+
+        io.to(`project:${comment.issue.projectId}`).emit('issue:commented', comment);
+
+        return comment
     }
 }
 

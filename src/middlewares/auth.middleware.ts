@@ -10,6 +10,7 @@ declare global {
         interface Request {
             user?: ReqUser;
             projectRole?: Role;
+            projectId?: string
         }
     }
 }

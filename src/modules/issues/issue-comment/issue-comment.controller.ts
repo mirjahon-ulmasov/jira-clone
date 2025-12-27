@@ -12,6 +12,11 @@ export class IssueCommentController {
         });
         res.status(201).json({ ok: true, data: result });
     };
+
+    delete = async (req: Request, res: Response) => {
+        const result = await this.service.deleteComment(req.params.commentId);
+        res.status(200).json({ ok: true, data: result });
+    };
 }
 
 export const issueCommentController = new IssueCommentController(issueCommentService);

@@ -20,6 +20,11 @@ export class IssueController {
         return res.json({ ok: true, data: issues });
     };
 
+    detail = async (req: Request, res: Response) => {
+        const result = await this.issueRepo.findById(req.params.issueId);
+        return res.json({ ok: true, data: result });
+    };
+
     move = async (req: Request, res: Response) => {
         const issue = await this.issueService.moveIssue({
             issueId: req.params.issueId,
@@ -32,4 +37,4 @@ export class IssueController {
     };
 }
 
-export const issueController = new IssueController(issueService, issueRepo)
+export const issueController = new IssueController(issueService, issueRepo);

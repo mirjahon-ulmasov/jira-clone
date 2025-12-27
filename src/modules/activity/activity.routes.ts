@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware } from '@/middlewares/auth.middleware';
 import { activityController } from './activity.controller';
-import { requireProjectRole } from '@/middlewares/rbac.middleware';
+import { requireProjectMember } from '@/middlewares/requireProjectMember.middleware';
 
 export const activityRoutes = Router();
 
@@ -50,10 +50,9 @@ activityRoutes.use(authMiddleware);
  */
 activityRoutes.get(
     '/projects/:projectId/activity',
-    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'DEVELOPER', 'QA']),
+    requireProjectMember(),
     activityController.list
 );
-
 
 /**
  * @swagger
@@ -88,6 +87,44 @@ activityRoutes.get(
  */
 activityRoutes.get(
     '/projects/:projectId/activity-with-pagination',
-    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'DEVELOPER', 'QA']),
+    requireProjectMember(),
     activityController.listPaginated
+);
+
+/**
+ * @swagger
+ * /projects/{projectId}/activity-with-pagination-2:
+ *   get:
+ *     summary: Get project activity log (paginated)
+ *     tags: [Activity]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: projectId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: page
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *         description: Which page
+ *       - in: query
+ *         name: page_size
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           example: 20
+ *         description: Number of elements in Page
+ *     responses:
+ *       200:
+ *         description: Paginated activity list
+ */
+activityRoutes.get(
+    '/projects/:projectId/activity-with-pagination-2',
+    requireProjectMember(),
+    activityController.listPaginated2
 );

@@ -9,7 +9,14 @@ export class IssueRepo {
     }
 
     async findById(id: string) {
-        return this.prisma.issue.findUnique({ where: { id } });
+        return this.prisma.issue.findUnique({
+            where: { id },
+            include: {
+                reporter: { select: { id: true, email: true, full_name: true } },
+                issueComments: true,
+                issueAssignees: true,
+            },
+        });
     }
 
     async listByProject(projectId: string) {
@@ -22,11 +29,11 @@ export class IssueRepo {
     async getMaxPosition(columnId: string) {
         const response = await this.prisma.issue.aggregate({
             where: { columnId },
-            _max: { position: true }
-        })
+            _max: { position: true },
+        });
 
-        return response._max.position ?? 0
+        return response._max.position ?? 0;
     }
 }
 
-export const issueRepo = new IssueRepo(prisma)
+export const issueRepo = new IssueRepo(prisma);

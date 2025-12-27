@@ -1,14 +1,17 @@
 import { Router } from 'express';
 import { authMiddleware } from '@/middlewares/auth.middleware';
-import { requireProjectRole } from '@/middlewares/rbac.middleware';
+import { requireProjectMember } from '@/middlewares/requireProjectMember.middleware';
 import { validate } from '@/middlewares/validate.middleware';
 import { issueController } from './issue.controller';
 import { createIssueSchema, moveIssueSchema } from './issue.schema';
-import { Role } from '@/generated/prisma/enums';
 import { assignUserSchema } from './issue-assignee/issue-assignee.schema';
 import { createCommentSchema } from './issue-comment/issue-comment.schema';
 import { issueAssigneeController } from './issue-assignee/issue-assignee.controller';
 import { issueCommentController } from './issue-comment/issue-comment.controller';
+import { requirePermission } from '@/middlewares/requirePermission.middleware';
+import { canAssignIssue } from '@/middlewares/canAssignIssue.middleware';
+import { requireIssueProjectMember } from '@/middlewares/requireIssueProjectMember.middleware';
+import { canDeleteComment } from '@/middlewares/canDeleteComment.middleware';
 
 export const issueRoutes = Router();
 
@@ -55,7 +58,41 @@ issueRoutes.use(authMiddleware);
  *       403:
  *         description: Forbidden
  */
-issueRoutes.get('/projects/:projectId/issues', issueController.list);
+issueRoutes.get('/projects/:projectId/issues', requireProjectMember(), issueController.list);
+
+/**
+ * @swagger
+ * /issues/{issueId}:
+ *   get:
+ *     summary: Get issue detail
+ *     tags: [Issues]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: issueId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Issue ID
+ *     responses:
+ *       200:
+ *         description: List of issues
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 ok:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ */
+issueRoutes.get('/issues/:issueId', requireIssueProjectMember(), issueController.detail);
 
 /**
  * @swagger
@@ -96,7 +133,8 @@ issueRoutes.get('/projects/:projectId/issues', issueController.list);
  */
 issueRoutes.post(
     '/projects/:projectId/issues',
-    requireProjectRole([Role.OWNER, Role.PRODUCT_OWNER, Role.PROJECT_MANAGER, Role.DEVELOPER, Role.QA]),
+    requireProjectMember(),
+    requirePermission('ISSUE_CREATE'),
     validate(createIssueSchema),
     issueController.create
 );
@@ -134,7 +172,8 @@ issueRoutes.post(
  */
 issueRoutes.post(
     '/issues/:issueId/move',
-    requireProjectRole([Role.OWNER, Role.PRODUCT_OWNER, Role.PROJECT_MANAGER, Role.DEVELOPER]),
+    requireIssueProjectMember(),
+    requirePermission('ISSUE_MOVE'),
     validate(moveIssueSchema),
     issueController.move
 );
@@ -171,12 +210,17 @@ issueRoutes.post(
  */
 issueRoutes.post(
     '/issues/:issueId/assignees',
-    requireProjectRole([Role.OWNER, Role.PRODUCT_OWNER, Role.PROJECT_MANAGER]),
+    requireIssueProjectMember(),
+    canAssignIssue,
     validate(assignUserSchema),
     issueAssigneeController.assign
 );
 
-issueRoutes.get('/issues/:issueId/assignees', issueAssigneeController.list);
+issueRoutes.get(
+    '/issues/:issueId/assignees',
+    requireIssueProjectMember(),
+    issueAssigneeController.list
+);
 
 /**
  * @swagger
@@ -208,4 +252,36 @@ issueRoutes.get('/issues/:issueId/assignees', issueAssigneeController.list);
  *       200:
  *         description: User successfully assigned to the issue
  */
-issueRoutes.post('/issues/:issueId/comments', validate(createCommentSchema), issueCommentController.comment);
+issueRoutes.post(
+    '/issues/:issueId/comments',
+    requireIssueProjectMember(),
+    requirePermission('COMMENT_CREATE'),
+    validate(createCommentSchema),
+    issueCommentController.comment
+);
+
+/**
+ * @swagger
+ * /comments/{commentId}:
+ *   delete:
+ *     summary: Delete a comment
+ *     tags: [Issues]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: commentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Comment ID
+ *     responses:
+ *       200:
+ *         description: Comment deleted successfully
+ */
+issueRoutes.delete(
+    '/comments/:commentId',
+    requireProjectMember(),
+    canDeleteComment,
+    issueCommentController.delete
+);

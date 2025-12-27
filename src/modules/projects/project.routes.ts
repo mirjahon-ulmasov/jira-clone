@@ -3,7 +3,8 @@ import { authMiddleware } from '@/middlewares/auth.middleware';
 import { validate } from '@/middlewares/validate.middleware';
 import { projectController } from './project.controller';
 import { createProjectSchema } from './project.schema';
-import { requireProjectRole } from '@/middlewares/rbac.middleware';
+import { requireProjectMember } from '@/middlewares/requireProjectMember.middleware';
+import { requirePermission } from '@/middlewares/requirePermission.middleware';
 
 export const projectRoutes = Router();
 
@@ -76,16 +77,66 @@ projectRoutes.post('/', validate(createProjectSchema), projectController.create)
  *       404:
  *         description: Project not found
  */
-projectRoutes.get('/:projectId', projectController.getById);
+projectRoutes.get(
+    '/:projectId',
+    requireProjectMember(),
+    requirePermission('PROJECT_VIEW'),
+    projectController.getById
+);
 
+/**
+ * @swagger
+ * /projects/{projectId}/members:
+ *   get:
+ *     summary: Get project members
+ *     tags: [Projects]
+ *     security: [ { bearerAuth: [] } ]
+ *     parameters:
+ *       - in: path
+ *         name: projectId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           description: The unique ID of the project
+ *     responses:
+ *       200:
+ *         description: Project members retrieved
+ *       404:
+ *         description: Project members not found
+ *   post:
+ *     summary: Add member to project
+ *     tags: [Projects]
+ *     security: [ { bearerAuth: [] } ]
+ *     parameters:
+ *       - in: path
+ *         name: projectId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           description: The unique ID of the project
+ *     requestBody:
+ *           required: true
+ *           content:
+ *             application/json:
+ *               schema:
+ *                 type: object
+ *                 required: [userId, role]
+ *                 properties:
+ *                   userId:
+ *                     type: string
+ *                   role:
+ *                     type: string
+ */
 projectRoutes.post(
-    '/:projectId/member',
-    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER']),
+    '/:projectId/members',
+    requireProjectMember(),
+    requirePermission('PROJECT_MEMBER_ADD'),
     projectController.addMember
 );
 
 projectRoutes.get(
-    '/:projectId/member',
-    requireProjectRole(['OWNER', 'PRODUCT_OWNER', 'PROJECT_MANAGER', 'QA', 'DEVELOPER']),
+    '/:projectId/members',
+    requireProjectMember(),
+    requirePermission('PROJECT_MEMBER_VIEW'),
     projectController.getMembers
 );
