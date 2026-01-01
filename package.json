@@ -26,6 +26,8 @@
     "description": "Jira Clone",
     "license": "ISC",
     "dependencies": {
+        "@aws-sdk/client-s3": "^3.958.0",
+        "@aws-sdk/s3-request-presigner": "^3.958.0",
         "@prisma/adapter-mariadb": "^7.1.0",
         "@prisma/client": "^7.1.0",
         "bcrypt": "^6.0.0",

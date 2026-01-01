@@ -12,6 +12,7 @@ import { issueRoutes } from './modules/issues/issue.routes';
 import { errorMiddleware } from './middlewares/error.middleware';
 import { projectRoutes } from './modules/projects/project.routes';
 import { activityRoutes } from './modules/activity/activity.routes';
+import { attachmentRoutes } from './modules/attachments/attachment.routes';
 
 export const app = express();
 
@@ -45,6 +46,7 @@ app.use('/auth', authRoutes);
 app.use('/projects', projectRoutes);
 app.use(issueRoutes);
 app.use(activityRoutes);
+app.use('/attachments', attachmentRoutes);
 
 // 8. errorMiddleware: The LAST piece of the puzzle.
 // Because it has 4 arguments (err, req, res, next), Express knows this is the global error handler.

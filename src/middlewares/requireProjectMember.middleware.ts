@@ -26,7 +26,8 @@ export function requireProjectMember() {
         if (!member) throw new ForbiddenError('You are not a member of this project');
 
         req.projectRole = member.role;
-
+        req.projectId = projectId;
+ 
         next();
     };
 }
