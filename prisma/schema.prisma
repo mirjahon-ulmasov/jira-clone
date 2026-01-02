@@ -12,6 +12,7 @@ model User {
     email          String          @unique
     password       String
     full_name      String?
+    phone          String          @unique
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt
     memberships    ProjectMember[]
@@ -200,4 +201,17 @@ model Attachments {
 
     @@index([projectId])
     @@index([issueId])
+}
+
+model PasswordResetToken {
+    id       String @id @default(cuid())
+    phone    String
+    codeHash String
+    attempts Int    @default(0)
+
+    expiresAt DateTime
+    usedAt    DateTime?
+    createdAt DateTime  @default(now())
+
+    @@index([phone])
 }

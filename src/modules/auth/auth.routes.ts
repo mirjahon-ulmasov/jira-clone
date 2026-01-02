@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import { validate } from '@/middlewares/validate.middleware';
-import { loginSchema, logoutSchema, refreshSchema, registerSchema } from './auth.schema';
+import {
+    confirmResetSchema,
+    loginSchema,
+    logoutSchema,
+    refreshSchema,
+    registerSchema,
+    requestResetSchema,
+} from './auth.schema';
 import { authController } from './auth.controller';
+import { resetPasswordController } from './auth-reset/auth-reset.controller';
 
 export const authRoutes = Router();
 
@@ -99,3 +107,59 @@ authRoutes.post('/refresh', validate(refreshSchema), authController.refresh);
  *         description: Logged out
  */
 authRoutes.post('/logout', validate(logoutSchema), authController.logout);
+
+/**
+ * @swagger
+ * /auth/reset-password/request:
+ *   post:
+ *     summary: Request password reset via SMS
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [phone]
+ *             properties:
+ *               phone:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: SMS sent if phone exists
+ */
+authRoutes.post(
+    '/reset-password/request',
+    validate(requestResetSchema),
+    resetPasswordController.request
+);
+
+/**
+ * @swagger
+ * /auth/reset-password/confirm:
+ *   post:
+ *     summary: Confirm password reset
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [phone, code, newPassword]
+ *             properties:
+ *               phone:
+ *                 type: string
+ *               code:
+ *                 type: string
+ *               newPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ */
+authRoutes.post(
+    '/reset-password/confirm',
+    validate(confirmResetSchema),
+    resetPasswordController.confirm
+);
